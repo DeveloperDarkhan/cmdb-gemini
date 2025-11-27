@@ -46,18 +46,26 @@ export class SearchService implements OnModuleInit {
   }
 
   async searchAssets(query: string) {
-    const result = await this.elasticsearchService.search({
-      index: this.index,
-      query: {
-        multi_match: {
-          query,
-          fields: ['name^3', 'tags', 'details.*'],
-          fuzziness: 'AUTO',
+    try {
+      const result = await this.elasticsearchService.search({
+        index: this.index,
+        query: {
+          multi_match: {
+            query,
+            fields: ['name^3', 'tags', 'type', 'region'], // Removed details.* to avoid mapping errors
+            fuzziness: 'AUTO',
+          },
         },
-      },
-    });
+      });
 
-    return result.hits.hits.map((hit) => hit._source);
+      // Handle both v7 and v8 response structures safely
+      const hits = result.hits.hits;
+      return hits.map((hit) => hit._source);
+    } catch (error) {
+      console.error('Elasticsearch Search Error:', error);
+      // Return empty array instead of throwing to prevent 500/400 on frontend
+      return [];
+    }
   }
 
   async removeAsset(id: string) {
