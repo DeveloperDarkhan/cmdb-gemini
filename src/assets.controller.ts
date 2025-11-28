@@ -24,8 +24,15 @@ export class AssetsController {
       'servers': 'Server',
       'vms': 'VirtualMachine',
       'datacenters': 'Datacenter',
-      'k8s': 'K8sCluster',
-      'network-devices': 'NetworkDevice'
+      'k8s': 'Kubernetes',
+      'k8s-ingress': 'K8sIngress',
+      'k8s-deployments': 'K8sDeployment',
+      'k8s-helm': 'K8sHelmRelease',
+      'k8s-pods': 'K8sPod',
+      'k8s-services': 'K8sService',
+      'network-devices': 'NetworkDevice',
+      'brokers': 'MessageBroker',
+      'dns': 'DNSRecord'
     };
     
     const dbType = typeMap[type.toLowerCase()] || type;

@@ -50,10 +50,25 @@ export class SearchService implements OnModuleInit {
       const result = await this.elasticsearchService.search({
         index: this.index,
         query: {
-          multi_match: {
-            query,
-            fields: ['name^3', 'tags', 'type', 'region'], // Removed details.* to avoid mapping errors
-            fuzziness: 'AUTO',
+          bool: {
+            should: [
+              {
+                multi_match: {
+                  query,
+                  fields: ['name^3', 'tags', 'type', 'region'],
+                  operator: 'and',
+                  // fuzziness: 'AUTO', // Disabled to prevent 'api' matching 'app'
+                },
+              },
+              {
+                wildcard: {
+                  name: {
+                    value: `*${query.toLowerCase()}*`,
+                    boost: 2,
+                  },
+                },
+              },
+            ],
           },
         },
       });
